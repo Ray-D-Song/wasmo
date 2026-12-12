@@ -1,0 +1,55 @@
+name: Native Wasmo
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: ubuntu-24.04
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: test "$(uname -m)" = "${{ matrix.arch }}"
+      - uses: jdx/mise-action@v2
+        with:
+          install: false
+      - run: mise use --global odin@dev-2026-12
+      - run: mise exec -- make check build test example release
+      - name: Install spec test converters
+        run: |
+          if [ "$(uname -s)" = Darwin ]; then
+            brew install wabt wasm-tools
+          else
+            sudo apt-get update
+            sudo apt-get install -y wabt
+            cargo install wasm-tools --locked
+          fi
+      - run: mise exec -- make test-spec
+      - uses: actions/checkout@v4
+        with:
+          repository: Ray-D-Song/wasmz
+          ref: 18d9542c3b2b5185e0a81230b7c09acc8d235c78
+          path: bin/wasmz
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - run: mise exec -- make test-diff WASMZ_ROOT="$PWD/bin/wasmz"
+      - if: github.event_name == 'workflow_dispatch'
+        run: mise exec -- make bench WASMZ_ROOT="$PWD/bin/wasmz"
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: measurements-${{ matrix.arch }}
+          path: |
+            bench/Darwin-arm64.json
+            bench/Linux-x86_64.json
