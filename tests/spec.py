@@ -46,6 +46,8 @@ def matches(v, got):
         width = int(lane[1:])
         return all(matches({"type":lane, "value":x}, (got >> (width*j)) % (1<<width))
                    for j,x in enumerate(v["value"]))
+    if v["type"] == "refnull":
+        return got == 0
     if "value" not in v:
         return v["type"].endswith("ref") and got != 0
     if v["value"] in ("nan:canonical","nan:arithmetic"):
@@ -114,7 +116,7 @@ def run(path, commands):
 
 for stem in sys.argv[1:] or default:
     output = base / (stem+".json")
-    if stem in ("memory64","memory_grow","call_indirect","array","struct","ref_test","ref_cast"):
+    if stem in ("select","memory64","memory_grow","call_indirect","array","struct","ref_test","ref_cast"):
         sp.run(["wasm-tools","json-from-wast","--wasm-dir",base,"-o",output,repo/(stem+".wast")],check=True)
     else:
         sp.run(["wast2json","--enable-all",repo/(stem+".wast"),"-o",output], check=True)
