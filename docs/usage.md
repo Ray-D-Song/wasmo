@@ -38,7 +38,7 @@ make bench
 ```
 
 - `make test` runs local Odin tests with memory tracking, both dispatch paths and the WASI package. Fixtures are included in source and binary form.
-- `make test-spec` needs Python 3, Git, WABT and wasm-tools. It checks out the pinned testsuite into `bin/spec/repo`. Select other test files with `make test-spec SUITES="i32 f64 simd_lane"`.
+- `make test-spec` needs Python 3, Git and wasm-tools. It checks out the pinned testsuite into `bin/spec/repo`. Select other test files with `make test-spec SUITES="i32 f64 simd_lane"`.
 - Differential, application and benchmark targets use `WASMZ_ROOT` (default `../wasmz`) and Zig 0.17.1. The reference build uses separate output and cache directories under `bin/`. Integration additionally needs the SQLite and Kotlin fixtures built by the reference project.
 - `STRICT_GOLDEN=1 make test-integration` requires the esbuild golden file to match. The default also compares Wasmo output directly against wasmz and warns on a stale golden.
 - [Performance report](performance.md) explains the native measurement protocol and its limitations.

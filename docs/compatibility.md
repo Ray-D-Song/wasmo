@@ -25,4 +25,4 @@ The comparison target is wasmz 0.1.8 at 18d9542. This is a development interpret
 
 ## Local verification on 2026-12-12
 
-The default selection of 57 WAST files reported 27,358 passing checks, zero failures and 348 unsupported harness cases. Five core tests passed under each dispatch configuration and two WASI tests passed. The 20 fixture comparisons and SQLite CRUD and SUM checks passed. These are macOS ARM64 results. No native Linux results are available.
+The default selection of 57 WAST files reported 27,371 passing checks, zero failures and 335 unsupported harness cases. Five core tests passed under each dispatch configuration and two WASI tests passed. The 20 fixture comparisons and SQLite CRUD and SUM checks passed. These are macOS ARM64 results. No native Linux results are available.

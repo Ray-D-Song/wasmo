@@ -116,10 +116,7 @@ def run(path, commands):
 
 for stem in sys.argv[1:] or default:
     output = base / (stem+".json")
-    if stem in ("select","memory64","memory_grow","call_indirect","array","struct","ref_test","ref_cast"):
-        sp.run(["wasm-tools","json-from-wast","--wasm-dir",base,"-o",output,repo/(stem+".wast")],check=True)
-    else:
-        sp.run(["wast2json","--enable-all",repo/(stem+".wast"),"-o",output], check=True)
+    sp.run(["wasm-tools","json-from-wast","--wasm-dir",base,"-o",output,repo/(stem+".wast")],check=True)
     path, commands, registry = None, [], []
     for c in json.loads(output.read_text())["commands"]:
         kind = c["type"]

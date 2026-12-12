@@ -28,17 +28,12 @@ jobs:
       - name: Install spec test converters
         run: |
           if [ "$(uname -s)" = Darwin ]; then
-            brew install wabt wasm-tools
+            brew install wasm-tools
           else
-            # Ubuntu 24.04's wast2json rejects nullable reference types in select.wast.
             cd "$RUNNER_TEMP"
-            curl -fsSL --retry 3 -o wabt.tgz https://github.com/WebAssembly/wabt/releases/download/1.0.39/wabt-1.0.39-linux-x64.tar.gz
             curl -fsSL --retry 3 -o tools.tgz https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz
-            echo '1df1254b6639f5f1f89665907ee8cd0cd30114f40483515e583cccb86240840f  wabt.tgz' | sha256sum -c -
             echo 'cd8f0476b2cf39b5ea938b1617cfd26b288323049ba623db111b49da718fd4a1  tools.tgz' | sha256sum -c -
-            tar -xzf wabt.tgz
             tar -xzf tools.tgz
-            echo "$PWD/wabt-1.0.39/bin" >> "$GITHUB_PATH"
             echo "$PWD/wasm-tools-1.264.0-x86_64-linux" >> "$GITHUB_PATH"
           fi
       - run: mise exec -- make test-spec
